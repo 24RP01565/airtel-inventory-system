@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Assets</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0f172a, #1e293b, #334155);
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            width: 100%;
+            padding: 20px 40px;
+        }
+
+        nav {
+            display: flex;
+            gap: 15px;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: #ffffff;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        nav a:hover {
+            color: #38bdf8;
+        }
+
+        .container {
+            width: 95%;
+            max-width: 1300px;
+            margin: auto;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(18px);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 24px;
+            padding: 30px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 25px;
+            font-size: 34px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            overflow: hidden;
+            border-radius: 16px;
+        }
+
+        thead {
+            background: rgba(56, 189, 248, 0.2);
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+        }
+
+        th {
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        tbody tr {
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            transition: 0.3s;
+        }
+
+        tbody tr:hover {
+            background: rgba(255,255,255,0.05);
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            text-decoration: none;
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            transition: 0.3s;
+            color: #fff;
+        }
+
+        .view-btn {
+            background: #2563eb;
+        }
+
+        .update-btn {
+            background: #16a34a;
+        }
+
+        .delete-btn {
+            background: #dc2626;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            opacity: 0.9;
+        }
+
+        .search-bar {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+            align-items: center;
+        }
+
+        .search-bar input[type="text"] {
+            flex: 1;
+            min-width: 220px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            border: 1px solid rgba(255,255,255,0.2);
+            background: rgba(255,255,255,0.08);
+            color: #fff;
+        }
+
+        .search-bar input[type="text"]::placeholder {
+            color: rgba(255,255,255,0.7);
+        }
+
+        .search-btn {
+            background: #38bdf8;
+            border: none;
+            cursor: pointer;
+        }
+
+        .search-btn:hover {
+            opacity: 0.95;
+        }
+
+        footer {
+            text-align: center;
+            padding: 18px;
+            margin-top: 20px;
+            color: #cbd5e1;
+            font-size: 14px;
+        }
+
+        @media (max-width: 900px) {
+            .container {
+                overflow-x: auto;
+            }
+
+            table {
+                min-width: 900px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <nav>
+        <a th:href="@{/}">← Home</a>
+        <a th:href="@{/assets/new}">+ New Asset</a>
+    </nav>
+</header>
+
+<div class="container">
+    <h1>Asset List</h1>
+
+    <div class="search-bar">
+        <input id="categorySearch" type="text" placeholder="Search by category" />
+        <button class="btn search-btn" type="button" onclick="filterByCategory()">Search Category</button>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Category</th>
+                <th>Condition</th>
+                <th>Department</th>
+                <th>Available</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            <tr th:each="asset : ${assets}">
+                <td th:text="${asset.name}"></td>
+                <td th:text="${asset.category}"></td>
+                <td th:text="${asset.condition}"></td>
+                <td th:text="${asset.department != null ? asset.department.name : 'Unassigned'}"></td>
+                <td th:text="${asset.available}"></td>
+                <td>
+                    <div class="actions">
+                        <a class="btn view-btn" th:href="@{'/assets/view/' + ${asset.id}}">View</a>
+                        <a class="btn update-btn" th:href="@{'/assets/edit/' + ${asset.id}}">Update</a>
+                        <a class="btn delete-btn"
+                           th:href="@{'/assets/delete/' + ${asset.id}}"
+                           onclick="return confirm('Delete this asset?');">
+                           Delete
+                        </a>
+                    </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<script>
+    function filterByCategory() {
+        const query = document.getElementById('categorySearch').value.trim().toLowerCase();
+        const rows = document.querySelectorAll('tbody tr');
+
+        rows.forEach(row => {
+            const categoryCell = row.querySelector('td:nth-child(2)');
+            const categoryText = categoryCell ? categoryCell.textContent.trim().toLowerCase() : '';
+            row.style.display = categoryText.includes(query) ? '' : 'none';
+        });
+    }
+
+    document.getElementById('categorySearch').addEventListener('keydown', function(event) {
+        if (event.key === 'Enter') {
+            filterByCategory();
+        }
+    });
+</script>
+
+</body>
+</html>

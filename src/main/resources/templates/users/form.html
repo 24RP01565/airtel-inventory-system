@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <title>Create User</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+</head>
+<body>
+<header>
+    <nav>
+        <a th:href="@{/}">Home</a>
+        <a th:href="@{/users}">Users</a>
+    </nav>
+</header>
+<div class="container">
+    <h1>Create New User</h1>
+    <form th:action="@{/users/save}" th:object="${user}" method="post">
+        <div class="form-field">
+            <label for="username">Username</label>
+            <input type="text" id="username" th:field="*{username}" />
+        </div>
+        <div class="form-field">
+            <label for="password">Password</label>
+            <input type="password" id="password" th:field="*{password}" />
+        </div>
+        <div class="form-field">
+            <label for="role">Role</label>
+            <input type="text" id="role" th:field="*{role}" />
+        </div>
+        <input type="submit" value="Create User" />
+    </form>
+</div>
+<footer>
+    Airtel Asset Tracking System
+</footer>
+</body>
+</html>
