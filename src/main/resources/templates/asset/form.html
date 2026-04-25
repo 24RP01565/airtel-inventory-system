@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Create Asset</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0f172a, #1e293b, #334155);
+            display: flex;
+            flex-direction: column;
+            color: #ffffff;
+        }
+
+        header {
+            width: 100%;
+            padding: 20px 40px;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: #ffffff;
+            font-size: 16px;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        nav a:hover {
+            color: #38bdf8;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 750px;
+            margin: auto;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(18px);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 24px;
+            padding: 40px 35px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+            animation: fadeIn 0.8s ease;
+        }
+
+        .container h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 32px;
+            font-weight: 700;
+        }
+
+        form {
+            display: grid;
+            gap: 18px;
+        }
+
+        .form-field {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-field label {
+            margin-bottom: 8px;
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .form-field input,
+        .form-field select {
+            width: 100%;
+            padding: 14px 16px;
+            border: none;
+            border-radius: 14px;
+            outline: none;
+            background: rgba(255,255,255,0.12);
+            color: #ffffff;
+            font-size: 15px;
+            transition: 0.3s;
+        }
+
+        .form-field input:focus,
+        .form-field select:focus {
+            border: 1px solid #38bdf8;
+            background: rgba(255,255,255,0.18);
+        }
+
+        .form-field select option {
+            color: #000;
+        }
+
+        .submit-btn {
+            margin-top: 10px;
+            padding: 15px;
+            border: none;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #38bdf8, #2563eb);
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(37, 99, 235, 0.4);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(25px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 20px;
+                padding: 30px 20px;
+            }
+
+            .container h1 {
+                font-size: 26px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <nav>
+        <a th:href="@{/assets}">← Back to Assets</a>
+    </nav>
+</header>
+
+<div class="container">
+    <h1 th:text="${asset.id == null} ? 'Create Asset' : 'Update Asset'"></h1>
+
+    <form th:action="@{/assets/save}" th:object="${asset}" method="post">
+        <input type="hidden" th:field="*{id}" />
+        <input type="hidden" th:field="*{specification.id}" />
+
+        <div class="form-field">
+            <label for="name">Asset Name</label>
+            <input type="text" id="name" name="name" th:value="*{name}" />
+        </div>
+
+        <div class="form-field">
+            <label for="category">Category</label>
+            <input type="text" id="category" name="category" th:value="*{category}" />
+        </div>
+
+        <div class="form-field">
+            <label for="condition">Condition</label>
+            <select id="condition" name="condition" th:value="*{condition}">
+                <option th:value="NEW">NEW</option>
+                <option th:value="GOOD">GOOD</option>
+                <option th:value="DAMAGED">DAMAGED</option>
+                <option th:value="LOST">LOST</option>
+            </select>
+        </div>
+
+        <div class="form-field">
+            <label for="serialNumber">Serial Number</label>
+            <input type="text" id="serialNumber" name="specification.serialNumber" />
+        </div>
+
+        <div class="form-field">
+            <label for="model">Model</label>
+            <input type="text" id="model" name="specification.model" />
+        </div>
+
+        <div class="form-field">
+            <label for="manufacturer">Manufacturer</label>
+            <input type="text" id="manufacturer" name="specification.manufacturer" th:value="*{specification.manufacturer}" />
+        </div>
+
+        <button type="submit" class="submit-btn"
+                th:text="${asset.id == null} ? 'Save Asset' : 'Update Asset'"></button>
+    </form>
+</div>
+
+</body>
+</html>
